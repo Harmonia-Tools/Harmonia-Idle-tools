@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hunting time planner</title>
+<meta name="description" content="Sleep planner for Harmonia Idle. Enter bedtime, wake time and hunting time left when you go to bed to see when the hunt ends, when the bank is full again and whether any time is wasted, for free and premium accounts.">
+
+<style>
+/* Layout: one inputs card, one result strip, one comparison table. Navy and gold to match the game. */
+:root{--bg:#0c1526;--panel:#152540;--panel2:#1b2e4e;--line:#2a4068;--fg:#f0ead8;--mute:#9fb0cc;--gold:#d9b866;--good:#7ddc5a;--bad:#e8806a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 Inter,"Segoe UI",system-ui,sans-serif;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:760px;margin:0 auto;display:grid;gap:16px}
+h1{margin:0;font-size:24px;color:var(--gold)} p{margin:0;color:var(--mute)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{display:grid;gap:4px;font-size:12px;color:var(--mute);letter-spacing:.03em;text-transform:uppercase}
+input,select{background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit;min-width:0;width:100%}
+input:focus,select:focus{outline:2px solid var(--gold)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.big{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}.big small{font-size:13px;color:var(--mute);font-weight:400}
+.k{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
+.good{color:var(--good)}.bad{color:var(--bad)}.gold{color:var(--gold)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}
+th{font-size:12px;color:var(--mute);font-weight:500}tr.me td{background:var(--panel2)}tr.best td:last-child{color:var(--good);font-weight:700}
+.note{font-size:13px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}.list{display:grid;gap:10px;margin-top:10px}.row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:8px}.row span:first-child{color:var(--mute)}.row b{font-variant-numeric:tabular-nums;text-align:right}h2{margin:0;font-size:17px;color:var(--gold)}.verdict{margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--panel2);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<div><h1>Hunting time planner</h1><p>Your hunt keeps running while you sleep until the time left runs out, then the bank refills while you rest. This shows whether it is full again when you wake.</p></div>
+<section class="card"><div class="grid">
+<label>Bedtime<input id="bed" type="time" value="01:00"></label>
+<label>Wake time<input id="wake" type="time" value="09:00"></label>
+<label>Hunting time left at bedtime<input id="left" type="time" value="02:00"></label>
+<label>Bed bonus in the daytime (%)<input id="bonus" type="number" step="1" min="0" max="20" value="10"></label>
+</div><p class="note" style="margin-top:12px">Refill is 1 minute per minute. The bed can only be used when you press Sleep yourself, so the bonus applies to your daytime rests, not to the night while the hunt is still running. Log in times in the list below already use it.</p></section>
+<section class="two" id="out"></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const mins=t=>{const[a,b]=t.split(':').map(Number);return a*60+b};
+const hm=m=>{m=Math.max(0,Math.round(m));return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m'};
+const clock=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+function plan(name,cap){
+  const bed=mins($('bed').value),wake=mins($('wake').value),r=1,rb=r*(1+(+$('bonus').value||0)/100);
+  const S=((wake-bed)%1440+1440)%1440;
+  const askedLeft=mins($('left').value),left=Math.min(askedLeft,cap*60);
+  const end=left,full=left+cap*60/r;
+  const bank=S<=end?null:Math.min(cap*60,(S-end)*r);
+  const waste=Math.max(0,S-full);
+  const need=Math.max(0,S-cap*60/r), maxSleep=cap*60+cap*60/r;
+  let verdict;
+  if(S>maxSleep)verdict=`<span class="bad">Too long: even with a full ${cap} h hunt, the bank is full after ${hm(maxSleep)} and the rest is wasted.</span>`;
+  else if(waste>0)verdict=`<span class="bad">${hm(waste)} wasted: the bank is full at ${clock(bed+full)} and nobody restarts it. Leave ${hm(need)} or more.</span>`;
+  else verdict=`<span class="good">No time wasted. ${bank===null?'The hunt is still running when you wake.':'You restart with a bank of '+hm(bank)+'.'}</span>`;
+  const ev=[];let t=0,b=bank===null?Math.max(0,end-S):bank,first=true,bedAbs=((bed-wake)%1440+1440)%1440||1440,leftBed=0;
+  for(let i=0;i<8;i++){
+    if(b<=0){ if(first&&bank!==null)b=0; }
+    const endT=t+b;
+    ev.push({t,b,still:first&&bank===null});first=false;
+    if(endT>=bedAbs){leftBed=endT-bedAbs;break}
+    const fullT=endT+cap*60/rb;
+    if(fullT>=bedAbs){const pb=Math.min(cap*60,(bedAbs-endT)*rb);ev.push({t:bedAbs,b:pb,bedtime:true});leftBed=pb;break}
+    t=fullT;b=cap*60;
+  }
+  const sched=ev.map(e=>`<div class="row"><span>${e.still?'Already hunting at':e.bedtime?'Log in before bed, '+clock(wake+e.t)+' · start the hunt':'Log in and start'+(e.t===0?' (wake)':'')}</span><b>${e.bedtime||e.still?'':clock(wake+e.t)+' · '}${hm(e.b)}${e.still?' left':' bank'}</b></div>`).join('');
+  const ok=leftBed+1>=need;
+  return `<div class="card"><h2>${name} · ${cap} h bank</h2><div class="list">
+  <div class="row"><span>Hunt ends</span><b>${clock(bed+end)}${askedLeft>cap*60?' (capped at '+cap+' h)':''}</b></div>
+  <div class="row"><span>Bank full again</span><b>${clock(bed+full)}</b></div>
+  <div class="row"><span>Bank when you wake</span><b>${bank===null?'still hunting':hm(bank)}</b></div>
+  <div class="row"><span>Wasted (full, not hunting)</span><b class="${waste>0?'bad':'good'}">${hm(waste)}</b></div>
+  <div class="row"><span>Leave at bedtime for no waste</span><b class="gold">${need>cap*60?'impossible':hm(need)+' or more'}</b></div>
+  <div class="row"><span>Longest sleep with no waste</span><b>${hm(maxSleep)}</b></div></div>
+  <div class="verdict">${verdict}</div>
+  <div class="k" style="margin-top:14px">When to log in after you wake</div><div class="list">${sched}
+  <div class="row"><span>Hunting left when you go to bed</span><b class="${ok?'good':'bad'}">${hm(leftBed)}${ok?'':' (need '+hm(need)+')'}</b></div></div></div>`;
+}
+function run(){$('out').innerHTML=plan('Free',6)+plan('Premium',8)}
+document.querySelectorAll('input').forEach(e=>e.addEventListener('input',run));run();
+</script>
+</body>
+</html>
