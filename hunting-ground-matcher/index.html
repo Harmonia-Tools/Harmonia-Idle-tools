@@ -1,0 +1,157 @@
+<meta charset="utf-8">
+<title>Hunting ground matcher</title>
+<meta name="claude:search" content="Item drop matcher for Harmonia Idle. Pick one to three items and see which hunting grounds drop them, ranked by rarity tier from Always to Very rare, with a free or premium account filter.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Source+Serif+4:wght@400;600&display=swap">
+<style>
+/* Layout: wiki-style page. Gold small-caps headings, results column on the left, sticky search panel on the right. */
+:root{--bg:#07111d;--top:#0b1a2b;--panel:#0d1e32;--panel2:#12273f;--line:#1c3350;--fg:#e9e3d0;--mute:#9db0c4;--gold:#e0b85a;--link:#7fc4e8;color-scheme:dark;
+--t0:#7ddc5a;--t1:#a3d94f;--t2:#d9d24a;--t3:#e8b64c;--t4:#e8924c;--t5:#e8704c;--t6:#d9507a;--serif:"Source Serif 4",Georgia,serif;--head:Cinzel,"Trajan Pro",Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 var(--serif)}
+main{max-width:820px;margin:0 auto;display:grid;gap:16px;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.k{font:600 12px var(--head);color:var(--mute);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+h1{margin:0 0 4px;font:700 26px/1.15 var(--head);letter-spacing:.04em;text-transform:uppercase;color:var(--gold)}
+h1 small{font:400 13px var(--serif);letter-spacing:0;text-transform:none;color:var(--mute);margin-left:8px;white-space:nowrap}
+h2{margin:0;font:700 22px/1.2 var(--head);letter-spacing:.04em;text-transform:uppercase;color:var(--gold)}
+h2.tg{cursor:pointer;user-select:none}h2.tg:hover{color:#f3cd78}.chev{display:inline-block;transition:transform .15s;font-size:.8em}h2.tg[aria-expanded=true] .chev{transform:rotate(90deg)}h2.tg[aria-expanded=false]:not([data-s]) .chev{display:none}
+p{margin:0;color:var(--fg)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.box>h3{margin:0;padding:10px 14px;text-align:center;font:700 15px var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--gold);border-bottom:1px solid var(--line);background:var(--panel2)}
+.box .in{padding:12px 14px}
+.kv{display:grid;grid-template-columns:90px 1fr;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);font-size:15px}.kv>span:first-child{font-weight:600;color:var(--fg)}
+input,select,button{background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit;font-size:15px;min-width:0}
+
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold)}
+button{cursor:pointer}button.gold{background:var(--gold);color:#1a1a1a;border-color:var(--gold);font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#q{width:100%}.sw{position:relative;flex:1 1 160px;min-width:0}
+#sug{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;background:var(--panel2);border:1px solid var(--gold);border-radius:8px;max-height:280px;overflow:auto;box-shadow:0 8px 24px #000a}
+#sug div{padding:7px 10px;cursor:pointer;text-transform:capitalize;display:flex;justify-content:space-between;gap:8px;align-items:center}#sug div small{color:var(--mute);text-transform:none;font-size:12px}
+#sug div.on,#sug div:hover{background:#1d3a5c}#sug b{color:var(--gold)}
+.chip{display:inline-flex;gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--gold);border-radius:999px;padding:4px 6px 4px 10px;text-transform:capitalize;font-size:15px}
+.chip button{border:0;background:#07111d;border-radius:50%;width:22px;height:22px;padding:0;line-height:1}
+.g{padding:16px 0;border-top:1px solid var(--line)}.g:first-child{border-top:0}
+.gh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.intro{margin:8px 0 12px;color:var(--fg)}
+.badge{font:600 11px var(--serif);letter-spacing:.04em;text-transform:uppercase;border-radius:5px;padding:2px 8px;border:1px solid var(--line);color:var(--mute)}.badge.p{color:var(--gold);border-color:var(--gold)}.badge.best{background:var(--gold);color:#1a1a1a;border-color:var(--gold)}
+.tier{border-radius:6px;padding:2px 8px;font-weight:700;font-size:12px;color:#10151f;font-family:var(--serif)}
+.mute,.note,.by{color:var(--mute);font-size:14px}.miss{color:var(--mute)}
+.it{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:16px;padding:6px 0}
+.it .nm{text-transform:capitalize;min-width:170px;display:inline-flex;gap:8px;align-items:center;font-weight:600}
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:10px}
+th{font:600 12px var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:right;padding:10px 12px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+td{padding:6px 12px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.mn{display:flex;gap:10px;align-items:center;text-align:left;color:var(--link)}td.mn img{width:36px;height:36px;object-fit:contain;image-rendering:pixelated;flex:none}
+td.dr{text-align:left;color:var(--mute);font-size:14px}
+tr.sk td{opacity:.55}tr.sep td{background:var(--panel2);text-align:left;font:600 12px var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+@media(max-width:560px){.hd-dr,td.dr{display:none}}
+details>summary{cursor:pointer;color:var(--link);font-size:15px;margin-top:6px}
+.rar{font-weight:600;font-size:15px;white-space:nowrap}
+.r0{color:#8fe08a}.r1{color:#b9e8ae}.r2{color:#cfe6f5}.r3{color:#e6eef7}.r4{color:#e8a04c}
+.r5,.r6{font:700 11.5px var(--head);letter-spacing:.08em;text-transform:uppercase;color:#2a1a00;padding:3px 11px;border-radius:999px;background:linear-gradient(#f0c866,#d6a437);box-shadow:0 0 8px #e0b85a66}
+.r6{background:linear-gradient(#ffe58a,#f2c53d);box-shadow:0 0 12px #ffd35acc}
+.legend{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+</style>
+<main>
+<div><h1>Hunting ground matcher <small>made for Harmonia Command</small></h1><p class="mute">Pick 1 to 3 items and see which hunting ground is the best match to get them together. Rarity comes from each ground page on the wiki. These are spawn counts, not drop percentages.</p></div>
+<section class="card">
+<div class="k">Items (up to 3)</div>
+<div class="row"><div class="sw"><input id="q" role="combobox" aria-expanded="false" aria-controls="sug" placeholder="Type an item name, for example sap" autocomplete="off" spellcheck="false"><div id="sug" role="listbox" hidden></div></div><button id="add" class="gold">Add</button></div>
+<div class="row" id="chips" style="margin-top:10px"></div>
+<div class="row" style="margin-top:14px"><label class="k" style="margin:0" for="acct">My account</label><select id="acct"><option value="free">Free (hide Premium grounds)</option><option value="prem">Premium (show all)</option></select><label class="k" style="margin:0 0 0 8px" for="sort">Sort by</label><select id="sort"><option value="rarity">Best rarity</option><option value="effort">Least health per drop</option><option value="easy">Easiest ground</option><option value="packed">Most droppers packed</option></select></div>
+</section>
+<section class="card"><div class="legend" id="legend"></div><p class="note" style="margin-top:10px">Difficulty compares each ground's average monster health with all other grounds (five equal groups). "HP per dropper" is the ground's total monster health divided by the number of monsters that can drop the item. Lower means less fighting per possible drop. The wiki has no monster levels, so avg XP per monster is shown as the strength marker. Open Farm plan on a ground for the kill order and skip list.</p></section>
+<section class="card" style="padding:0 16px" id="out"></section>
+<div hidden><p id="info"></p><input id="file" type="file"></div>
+</main>
+<script>
+let D={tiers:["Always","Very common","Common","Uncommon","Semi-rare","Rare","Very rare"],grounds:[]};
+const TIERS=D.tiers.slice(),COL=i=>'var(--t'+i+')';
+const $=id=>document.getElementById(id);
+let sel=['elvish talisman','protective charm'];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function names(){const s=new Set();D.grounds.forEach(g=>Object.keys(g.items).forEach(n=>s.add(n)));return [...s].sort()}
+const DL=['Very easy','Easy','Medium','Hard','Very hard'],DC=['#7ddc5a','#a3d94f','#e8b64c','#e8704c','#d9507a'];
+function prep(){D.grounds.forEach(g=>{const m=g.monsters||[];g._tot=m.reduce((a,x)=>a+x.c,0);g._hp=m.reduce((a,x)=>a+x.c*x.hp,0);g._avg=g._tot?g._hp/g._tot:null;g._xpavg=g._tot?m.reduce((a,x)=>a+x.c*(x.xp||0),0)/g._tot:null;g._max=m.length?Math.max(...m.map(x=>x.hp)):null});
+  const v=D.grounds.map(g=>g._avg).filter(x=>x!=null).sort((a,b)=>a-b);D._q=[1,2,3,4].map(k=>v[Math.floor(v.length*k/5)])}
+function diff(g){if(g._avg==null||!D._q)return null;let i=0;while(i<4&&g._avg>D._q[i])i++;return i}
+function dropInfo(g,n){const it=g.items[n];if(!it||!g._tot||!D.drops||!it.s||!D.drops[it.s])return null;const set=new Set(D.drops[it.s]);let c=0;g.monsters.forEach(x=>{if(set.has(x.s))c+=x.c});return {c,tot:g._tot,hp:c?g._hp/c:null}}
+const fmt=x=>Math.round(x).toLocaleString('en-US');
+function tierChip(t){return `<span class="rar r${t}">${TIERS[t]}</span>`}
+let IMG=null,SL=null;
+function slug(n){if(!SL||SL._d!==D){SL={_d:D};D.grounds.forEach(g=>Object.keys(g.items).forEach(k=>{if(!SL[k]&&g.items[k].s)SL[k]=g.items[k].s}))}return SL[n]}
+function ico(n,z){const u=IMG&&IMG['item:'+slug(n)];return u?`<img src="${esc(u)}" alt="" style="width:${z}px;height:${z}px;object-fit:contain;image-rendering:pixelated;vertical-align:middle;flex:none">`:''}
+function mimg(m){return m.img?`<img src="${esc((IMG&&IMG[m.img])||(m.img.startsWith('http')?m.img:'https://wiki.harmoniaidle.com'+m.img))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}
+const OPEN={};
+function plan(r,open){
+  if(!r.ms.length||!D.drops||!r.hits.some(x=>x&&x.s&&D.drops[x.s]))return '';
+  const hunt=r.ms.filter(x=>x.d.length).sort((a,b)=>b.d.length-a.d.length||a.m.hp-b.m.hp),skip=r.ms.filter(x=>!x.d.length).sort((a,b)=>b.m.c-a.m.c);
+  const tot=r.g._tot,pc=Math.round(100*r.pk/tot);
+  const tr=(x,c)=>`<tr class="${c}"><td class="mn">${mimg(x.m)}<span>${esc(x.m.n)}</span></td><td>${x.m.c}</td><td>${fmt(x.m.hp)}</td><td>${fmt(x.m.xp||0)}</td><td class="dr">${x.d.length?x.d.map(esc).join(', '):'skip'}</td></tr>`;
+  return `<div class="fp"${open?'':' hidden'}><p class="note">Farm plan: ${r.pk} of ${tot} monsters (${pc}%) can drop your items, ${skip.reduce((a,x)=>a+x.m.c,0)} can be skipped.</p>
+  <table><thead><tr><th>Monster</th><th>How many</th><th>Health</th><th>Exp.</th><th class="hd-dr" style="text-align:left">Drops</th></tr></thead><tbody>
+  <tr class="sep"><td colspan="5">Kill order, best targets first</td></tr>${hunt.map(x=>tr(x,'')).join('')||'<tr><td colspan="5" class="dr">None</td></tr>'}
+  <tr class="sep"><td colspan="5">Skip list, does not drop what you need</td></tr>${skip.map(x=>tr(x,'sk')).join('')||'<tr><td colspan="5" class="dr">Nothing to skip, every monster here can drop something you need</td></tr>'}</tbody></table>
+  <p class="note" style="margin-top:6px">Order is by how many of your items a monster can drop, then lowest health. It is a kill priority, not a walking path: the wiki map is not in the data.</p></div>`}
+function render(){
+  $('legend').innerHTML='<span class="note" style="margin-right:4px">Rarity, most common to rarest:</span>'+TIERS.map((n,i)=>tierChip(i)).join('');
+  $('chips').innerHTML=sel.map((n,i)=>`<span class="chip">${ico(n,22)}${esc(n)}<button data-i="${i}" aria-label="Remove ${esc(n)}">×</button></span>`).join('')||'<span class="note">No items picked yet.</span>';
+  const free=$('acct').value==='free';
+  let list=D.grounds.filter(g=>!(free&&g.premium));
+  const hidden=D.grounds.length-list.length;
+  const rows=list.map(g=>{
+    const hits=sel.map(n=>g.items[n]);const have=hits.filter(Boolean);
+    const worst=have.length?Math.max(...have.map(h=>h.t)):9,sum=have.reduce((a,h)=>a+h.t,0);
+    const di=sel.map(n=>dropInfo(g,n));let eff=0;hits.forEach((x,k)=>{if(x){const d=di[k];eff+=(d&&d.hp!=null)?d.hp:Infinity}});
+    const ms=(g.monsters||[]).map(m=>({m,d:sel.filter((n,k)=>hits[k]&&hits[k].s&&D.drops&&D.drops[hits[k].s]&&D.drops[hits[k].s].includes(m.s))}));
+    const pk=ms.reduce((a,x)=>a+(x.d.length?x.m.c:0),0);
+    return {g,hits,di,eff,ms,pk,have:have.length,worst,sum};
+  }).filter(r=>r.have>0);
+  const mode=$('sort').value,av=r=>r.g._avg==null?Infinity:r.g._avg;
+  rows.sort((a,b)=>b.have-a.have||(mode==='effort'?(a.eff-b.eff||0):mode==='easy'?(av(a)-av(b)||0):mode==='packed'?(b.pk-a.pk||0):0)||a.worst-b.worst||a.sum-b.sum||a.g.name.localeCompare(b.g.name));
+  if(!sel.length){$('out').innerHTML='<div class="g"><p class="mute">Pick an item to see matches.</p></div>';return}
+  let h='';
+  if(!rows.length)h='<div class="g"><p>No '+(free?'free ':'')+'ground in the loaded data drops '+(sel.length>1?'any of these items':'this item')+'.</p></div>';
+  rows.forEach((r,i)=>{
+    const g=r.g;
+    const dI=diff(g),has=!!plan(r,false),open=has&&(OPEN[g.slug]!==undefined?OPEN[g.slug]:i===0);
+    h+=`<section class="g"><div class="gh"><h2 class="tg" role="button" tabindex="0" data-s="${esc(g.slug)}" aria-expanded="${open}"><span class="chev">▸</span> ${esc(g.name)}</h2><span class="row">${i===0?'<span class="badge best">Best match</span>':''}${g.premium?'<span class="badge p">Premium</span>':'<span class="badge">Free</span>'}${dI!==null?`<span class="tier" style="background:${DC[dI]}">${DL[dI]}</span>`:''}</span></div>
+    <p class="intro">${r.have} of ${sel.length} items found here${g._tot?`, ${g._tot} monsters, average ${fmt(g._avg)} HP and ${fmt(g._xpavg)} XP each`:''}.</p>`;
+    sel.forEach((n,k)=>{const x=r.hits[k];h+=`<div class="it"><span class="nm">${ico(n,32)}${esc(n)}</span>${x?tierChip(x.t)+(r.di[k]?`<span class="by">${r.di[k].c} of ${r.di[k].tot} monsters can drop it${r.di[k].hp!=null?' · about '+fmt(r.di[k].hp)+' HP per dropper':''}</span>`:''):'<span class="miss">not on this ground</span>'}</div>`});
+    h+=plan(r,open)+`<p class="note" style="margin-top:8px"><a style="color:var(--link)" href="https://wiki.harmoniaidle.com/grounds/${esc(g.slug)}/" target="_blank" rel="noopener">Open on the wiki</a></p></section>`;
+  });
+  $('out').innerHTML=h;
+  $('info').textContent=`${D.grounds.length} grounds loaded${D.retrieved?' (wiki, '+D.retrieved+')':''}. ${hidden?hidden+' Premium ground'+(hidden>1?'s':'')+' hidden for a free account. ':''}${names().length.toLocaleString('en-US')} items. Rarity is per ground, as shown on each ground page.`;
+}
+function add(){const v=$('q').value.trim().toLowerCase();if(!v||sel.includes(v)||sel.length>=3)return;
+  if(!names().includes(v)){$('q').placeholder='Not found, pick one from the list';$('q').value='';return}
+  sel.push(v);$('q').value='';render()}
+let NM=[],act=-1,cur=[];
+function cnt(n){let c=0;D.grounds.forEach(g=>{if(g.items[n])c++});return c}
+function sug(){const v=$('q').value.trim().toLowerCase(),box=$('sug');
+  if(!v){box.hidden=true;$('q').setAttribute('aria-expanded','false');return}
+  if(!NM.length||NM._d!==D){NM=names();NM._d=D}
+  const a=[],b=[];NM.forEach(n=>{if(sel.includes(n))return;const i=n.indexOf(v);if(i===0)a.push(n);else if(i>0)b.push(n);else if(v.split(/\s+/).every(w=>n.includes(w)))b.push(n)});
+  cur=a.concat(b).slice(0,8);act=cur.length?0:-1;
+  box.innerHTML=cur.length?cur.map((n,i)=>{const k=n.indexOf(v);const h=k>=0?esc(n.slice(0,k))+'<b>'+esc(n.slice(k,k+v.length))+'</b>'+esc(n.slice(k+v.length)):esc(n);return `<div role="option" data-n="${esc(n)}" class="${i?'':'on'}"><span style="display:inline-flex;gap:8px;align-items:center">${ico(n,24)}<span>${h}</span></span><small>${cnt(n)} grounds</small></div>`}).join(''):'<div style="cursor:default;color:var(--mute);text-transform:none">No item matches</div>';
+  box.hidden=false;$('q').setAttribute('aria-expanded','true')}
+function pick(n){$('q').value=n;$('sug').hidden=true;add()}
+function mv(d){if(!cur.length)return;act=(act+d+cur.length)%cur.length;[...$('sug').children].forEach((e,i)=>e.classList.toggle('on',i===act));$('sug').children[act].scrollIntoView({block:'nearest'})}
+function tg(e){const h=e.target.closest('.tg');if(!h)return;if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();const o=h.getAttribute('aria-expanded')==='true';OPEN[h.dataset.s]=!o;h.setAttribute('aria-expanded',!o);const f=h.closest('.g').querySelector('.fp');if(f)f.hidden=o}
+$('out').addEventListener('click',tg);$('out').addEventListener('keydown',tg);
+$('add').onclick=()=>{if(!$('sug').hidden&&act>=0&&cur[act]&&!names().includes($('q').value.trim().toLowerCase()))return pick(cur[act]);add()};
+$('q').addEventListener('input',sug);$('q').addEventListener('focus',sug);
+$('q').addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();$('sug').hidden?sug():mv(1)}else if(e.key==='ArrowUp'){e.preventDefault();mv(-1)}else if(e.key==='Escape'){$('sug').hidden=true}else if(e.key==='Enter'){e.preventDefault();if(!$('sug').hidden&&act>=0&&cur[act])pick(cur[act]);else add()}});
+$('sug').addEventListener('mousedown',e=>{const d=e.target.closest('[data-n]');if(d){e.preventDefault();pick(d.dataset.n)}});
+document.addEventListener('click',e=>{if(!e.target.closest('.sw'))$('sug').hidden=true});
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){sel.splice(+b.dataset.i,1);render()}};
+$('acct').onchange=render;$('sort').onchange=render;
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j.grounds||!j.tiers)throw 0;D=j;prep();sel=sel.filter(n=>names().includes(n));render()}catch(_){$('info').textContent='That file is not a valid data.json.'}};r.readAsText(f)};
+render();
+['images.json','images-items.json'].forEach(f=>fetch(f).then(r=>r.ok?r.json():null).then(j=>{if(j){IMG=Object.assign(IMG||{},j);render()}}).catch(()=>{}));
+fetch('data.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j.grounds)throw 0;D=j;prep();render()}).catch(()=>{$('info').textContent='Could not load data.json next to this page. Use the file picker below.'});
+</script>
