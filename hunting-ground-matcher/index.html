@@ -62,7 +62,7 @@ details>summary{cursor:pointer;color:var(--link);font-size:15px;margin-top:6px}
 <div class="k">Items (up to 3)</div>
 <div class="row"><div class="sw"><input id="q" role="combobox" aria-expanded="false" aria-controls="sug" placeholder="Type an item name, for example sap" autocomplete="off" spellcheck="false"><div id="sug" role="listbox" hidden></div></div><button id="add" class="gold">Add</button></div>
 <div class="row" id="chips" style="margin-top:10px"></div>
-<div class="row" style="margin-top:14px"><label class="k" style="margin:0" for="acct">My account</label><select id="acct"><option value="free">Free (hide Premium grounds)</option><option value="prem">Premium (show all)</option></select><label class="k" style="margin:0 0 0 8px" for="sort">Sort by</label><select id="sort"><option value="rarity">Best rarity</option><option value="effort">Least health per drop</option><option value="easy">Easiest ground</option><option value="packed">Most droppers packed</option></select></div>
+<div class="row" style="margin-top:14px"><label class="k" style="margin:0" for="acct">My account</label><select id="acct"><option value="free">Free (hide Premium grounds)</option><option value="prem">Premium (show all)</option></select><label class="k" style="margin:0 0 0 8px" for="sort">Sort by</label><select id="sort"><option value="rarity">Best match (rarity, then least health per drop)</option><option value="effort">Least health per drop</option><option value="easy">Easiest ground</option><option value="packed">Most droppers packed</option></select></div>
 </section>
 <section class="card"><div class="legend" id="legend"></div><p class="note" style="margin-top:10px">Difficulty compares each ground's average monster health with all other grounds (five equal groups). "HP per dropper" is the ground's total monster health divided by the number of monsters that can drop the item. Lower means less fighting per possible drop. The wiki has no monster levels, so avg XP per monster is shown as the strength marker. Open Farm plan on a ground for the kill order and skip list.</p></section>
 <section class="card" style="padding:0 16px" id="out"></section>
@@ -112,14 +112,14 @@ function render(){
     return {g,hits,di,eff,ms,pk,have:have.length,worst,sum};
   }).filter(r=>r.have>0);
   const mode=$('sort').value,av=r=>r.g._avg==null?Infinity:r.g._avg;
-  rows.sort((a,b)=>b.have-a.have||(mode==='effort'?(a.eff-b.eff||0):mode==='easy'?(av(a)-av(b)||0):mode==='packed'?(b.pk-a.pk||0):0)||a.worst-b.worst||a.sum-b.sum||a.g.name.localeCompare(b.g.name));
+  rows.sort((a,b)=>b.have-a.have||(mode==='effort'?(a.eff-b.eff||0):mode==='easy'?(av(a)-av(b)||0):mode==='packed'?(b.pk-a.pk||0):0)||a.worst-b.worst||a.sum-b.sum||(a.eff-b.eff)||(av(a)-av(b))||a.g.name.localeCompare(b.g.name));
   if(!sel.length){$('out').innerHTML='<div class="g"><p class="mute">Pick an item to see matches.</p></div>';return}
   let h='';
   if(!rows.length)h='<div class="g"><p>No '+(free?'free ':'')+'ground in the loaded data drops '+(sel.length>1?'any of these items':'this item')+'.</p></div>';
   rows.forEach((r,i)=>{
     const g=r.g;
     const dI=diff(g),has=!!plan(r,false),open=has&&(OPEN[g.slug]!==undefined?OPEN[g.slug]:i===0);
-    h+=`<section class="g"><div class="gh"><h2 class="tg" role="button" tabindex="0" data-s="${esc(g.slug)}" aria-expanded="${open}"><span class="chev">▸</span> ${esc(g.name)}</h2><span class="row">${i===0?'<span class="badge best">Best match</span>':''}${g.premium?'<span class="badge p">Premium</span>':'<span class="badge">Free</span>'}${dI!==null?`<span class="tier" style="background:${DC[dI]}">${DL[dI]}</span>`:''}</span></div>
+    h+=`<section class="g"><div class="gh"><h2 class="tg" role="button" tabindex="0" data-s="${esc(g.slug)}" aria-expanded="${open}"><span class="chev">▸</span> ${esc(g.name)}</h2><span class="row">${i===0&&mode==='rarity'?'<span class="badge best">Best match</span>':''}${g.premium?'<span class="badge p">Premium</span>':'<span class="badge">Free</span>'}${dI!==null?`<span class="tier" style="background:${DC[dI]}">${DL[dI]}</span>`:''}</span></div>
     <p class="intro">${r.have} of ${sel.length} items found here${g._tot?`, ${g._tot} monsters, average ${fmt(g._avg)} HP and ${fmt(g._xpavg)} XP each`:''}.</p>`;
     sel.forEach((n,k)=>{const x=r.hits[k];h+=`<div class="it"><span class="nm">${ico(n,32)}${esc(n)}</span>${x?tierChip(x.t)+(r.di[k]?`<span class="by">${r.di[k].c} of ${r.di[k].tot} monsters can drop it${r.di[k].hp!=null?' · about '+fmt(r.di[k].hp)+' HP per dropper':''}</span>`:''):'<span class="miss">not on this ground</span>'}</div>`});
     h+=plan(r,open)+`<p class="note" style="margin-top:8px"><a style="color:var(--link)" href="https://wiki.harmoniaidle.com/grounds/${esc(g.slug)}/" target="_blank" rel="noopener">Open on the wiki</a></p></section>`;
