@@ -72,7 +72,7 @@ details>summary{cursor:pointer;color:var(--link);font-size:15px;margin-top:6px}
 let D={tiers:["Always","Very common","Common","Uncommon","Semi-rare","Rare","Very rare"],grounds:[]};
 const TIERS=D.tiers.slice(),COL=i=>'var(--t'+i+')';
 const $=id=>document.getElementById(id);
-let sel=['elvish talisman','protective charm'];
+let sel=[];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function names(){const s=new Set();D.grounds.forEach(g=>Object.keys(g.items).forEach(n=>s.add(n)));return [...s].sort()}
 const DL=['Very easy','Easy','Medium','Hard','Very hard'],DC=['#7ddc5a','#a3d94f','#e8b64c','#e8704c','#d9507a'];
