@@ -81,7 +81,7 @@ on their own; the app does not ask for it.
 - **The APK:** each release lists the SHA-256 checksum of its APK. Compare it with your
   file, for example with `certutil -hashfile <file> SHA256` on Windows or
   `sha256sum <file>` on Linux and macOS.
-- **Download the app only from the [releases of this repository](../../releases).**
+- **Download the app only from the [releases of this repository](https://github.com/Harmonia-Tools/Harmonia-Idle-tools/releases).**
   Copies from anywhere else may be changed.
 
 | Version | APK | SHA-256 |
@@ -95,7 +95,7 @@ From 0.5.0 every release is signed with the same key. Its certificate SHA-256 is
 
 ## Install
 
-1. Download the `.apk` from the latest [release](../../releases).
+1. Download the `.apk` from the latest [release](https://github.com/Harmonia-Tools/Harmonia-Idle-tools/releases).
 2. Open it on your phone and allow "Install unknown apps" if Android asks.
 3. Android may warn that the app is from an unknown developer (it is not on Google Play).
 4. Needs Android 7 or newer with an up-to-date Android System WebView (for account
@@ -119,5 +119,5 @@ see what's new, tap *Update*, then *Install*. Your accounts and saved logins sta
 
 ## Questions and problems
 
-Open an [issue](../../issues), or ask on Discord. Menu → *Privacy and help* →
+Open an [issue](https://github.com/Harmonia-Tools/Harmonia-Idle-tools/issues), or ask on Discord. Menu → *Privacy and help* →
 **Report a problem** copies the information that helps to find the cause.
