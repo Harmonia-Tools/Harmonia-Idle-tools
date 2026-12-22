@@ -88,7 +88,7 @@ on their own; the app does not ask for it.
 
 | Version | APK | SHA-256 |
 |---|---|---|
-| 0.5.1 | Harmonia.Command.Mobile.apk | `b3b65c0844ab84d64a8b6e5be5934c71bd0373e9e71307b257009d8640c5a7f4` |
+| 0.5.1 | Harmonia.Command.Mobile.apk | `233b36ff4327be7197f0032bce9c028fad02a03177373573ad59d96dac14d28c` |
 | 0.5.0 | Harmonia.Command.Mobile.apk | `bee9b91dce0036b014f0ac685cb119daf3124feaedf86b4d10aaec1c5882c1e9` |
 | 0.4.0 | Harmonia.Command.Mobile.apk | `4f8e23cd5dd01d400383a3a63736c07a41a0f36687d6418ba7721a8bc3d95c2d` |
 
