@@ -16,7 +16,8 @@ Fan-made Android app for [Harmonia Idle](https://harmoniaidle.com/play/), made b
   resident upgrades you already have (✓), and whether the Market or the NPC pays more.
   Tap a tag for details.
 - **Loot and Market estimate** from prices you have seen in the Market yourself.
-- **Refill:** in town, how many supplies to buy for the next hunt. Read-only by default.
+- **Refill:** in town, how many supplies to buy for the next hunt, with a checkbox per item
+  (remembered per character; rarely used items start unticked).
 - Highscores, Wiki and News tabs, mute per account, keep screen on, full screen.
 - **In-app updates** from the GitHub releases of this repository.
 
@@ -47,7 +48,8 @@ The helpers only **read** text that is already on the game screen. They do not c
 type or play for you, with two exceptions, both optional:
 
 1. **Auto-login** fills in your saved login on the game's login page and presses
-   *Log in*, then picks your saved character. If you press *Log out* or *Sign out*
+   *Log in*, then picks your saved character (or, if you switch on *Auto-login: enter with
+   the last played character* in Settings, the one you played last). If you press *Log out* or *Sign out*
    yourself, it waits for you.
 2. **Refill buying** (on by default; switch off in Settings → *Refill: allow buying*): after you press
    **Buy** in the Refill window, it buys the listed supplies in the game's Gold shop with
@@ -86,6 +88,7 @@ on their own; the app does not ask for it.
 
 | Version | APK | SHA-256 |
 |---|---|---|
+| 0.5.1 | Harmonia.Command.Mobile.apk | `b3b65c0844ab84d64a8b6e5be5934c71bd0373e9e71307b257009d8640c5a7f4` |
 | 0.5.0 | Harmonia.Command.Mobile.apk | `bee9b91dce0036b014f0ac685cb119daf3124feaedf86b4d10aaec1c5882c1e9` |
 | 0.4.0 | Harmonia.Command.Mobile.apk | `4f8e23cd5dd01d400383a3a63736c07a41a0f36687d6418ba7721a8bc3d95c2d` |
 
